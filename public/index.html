@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jananayagan Ticket Tracker | Chennai Multi-Theater Monitor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="hero-header">
+      <div class="header-badge">PRO MULTI-THEATER TICKET MONITOR</div>
+      <h1>JANANAYAGAN</h1>
+      <p class="sub-heading">
+        <span class="location-tag">📍 PVR Grand Mall Velachery • Luxe Phoenix • AGS Velachery • PVR ECR</span>
+        <span class="status-pulse-dot" id="pulseDot"></span>
+      </p>
+    </header>
+
+    <!-- Alert Banner -->
+    <div id="alertBanner" class="alert-banner waiting">
+      <div class="banner-icon" id="bannerIcon">⏳</div>
+      <div class="banner-text">
+        <h2 id="bannerTitle">MONITORING MULTI-THEATER RELEASE</h2>
+        <p id="bannerMessage">Scanning PVR Grand Mall & nearby Velachery theaters for Jananayagan...</p>
+      </div>
+      <div class="last-checked" id="lastCheckedText">Last Check: Just now</div>
+    </div>
+
+    <!-- Main Grid -->
+    <main class="dashboard-grid">
+      <!-- Left Column: Theater Status & Showtime Release Grid -->
+      <section class="main-column">
+        <!-- Ticket Pre-Selector Bar -->
+        <div class="card selector-card">
+          <div class="card-header">
+            <h3>🎟️ Fast Pre-Select Settings</h3>
+            <span class="badge">Auto-Fill Active</span>
+          </div>
+          <div class="selector-row">
+            <div class="selector-field">
+              <label>Target Ticket Quantity:</label>
+              <select id="seatQtySelect" class="styled-select">
+                <option value="1">1 Ticket</option>
+                <option value="2" selected>2 Tickets (Recommended)</option>
+                <option value="3">3 Tickets</option>
+                <option value="4">4 Tickets</option>
+                <option value="5">5+ Tickets</option>
+              </select>
+            </div>
+            <div class="selector-field">
+              <label>Seat Category:</label>
+              <select id="seatCategorySelect" class="styled-select">
+                <option value="PREMIUM" selected>Premium / Recliner</option>
+                <option value="EXECUTIVE">Executive / Standard</option>
+                <option value="ANY">Any Available Seat</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Theater Release Matrix -->
+        <div class="card theater-matrix-card">
+          <div class="card-header">
+            <h3>🏬 Velachery & Chennai Theater Status</h3>
+            <span class="badge" id="theaterCountBadge">4 Theaters Live</span>
+          </div>
+          <div class="theater-grid" id="theaterGrid">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Showtime Release Grid -->
+        <section class="card showtime-card">
+          <div class="card-header">
+            <h3>🕒 Released Showtime Slots</h3>
+            <span class="badge" id="showCountBadge">0 Shows Detected</span>
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="filter-section">
+            <label>Filter Target Showtime:</label>
+            <div class="filter-chips">
+              <button class="chip active" data-filter="all">All Shows</button>
+              <button class="chip" data-filter="morning">Morning (9 AM-12 PM)</button>
+              <button class="chip" data-filter="matinee">Matinee (12 PM-4 PM)</button>
+              <button class="chip" data-filter="evening">Evening (4 PM-8 PM)</button>
+              <button class="chip" data-filter="night">Night (8 PM-12 AM)</button>
+            </div>
+          </div>
+
+          <!-- Showtimes List -->
+          <div id="showtimeContainer" class="showtimes-grid">
+            <div class="empty-state">
+              <div class="spinner"></div>
+              <p>Waiting for showtime release tonight...</p>
+              <small>Once released, instant 1-click booking buttons for each showtime will appear here!</small>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Right Column: Settings, Mobile Push, WhatsApp, Cloud Worker -->
+      <section class="sidebar-column">
+        <!-- Mobile Push Notification Card -->
+        <div class="card mobile-card">
+          <h3>📱 Mobile Push Notification</h3>
+          <p class="info-note">Receive instant ringing push notifications directly on your phone!</p>
+          
+          <div class="mobile-setup-box">
+            <span class="mobile-icon">📲</span>
+            <div>
+              <strong>Topic Name:</strong>
+              <code id="topicCode">jananayagan_velachery_pvr</code>
+            </div>
+          </div>
+
+          <div class="mobile-steps">
+            <ol>
+              <li>Open <strong><a href="https://ntfy.sh/jananayagan_velachery_pvr" target="_blank">ntfy.sh/jananayagan_velachery_pvr</a></strong> on your phone browser (or <em>ntfy</em> app on iOS/Android).</li>
+              <li>Tap <strong>Subscribe</strong>.</li>
+            </ol>
+          </div>
+
+          <button class="btn btn-secondary" id="testMobileBtn" style="margin-top: 10px; width: 100%;">
+            📲 Test Phone Notification
+          </button>
+          <div id="mobileTestStatus" class="test-status"></div>
+        </div>
+
+        <!-- WhatsApp Integration Card -->
+        <div class="card whatsapp-card">
+          <h3>💬 WhatsApp Instant Alert</h3>
+          <p class="info-note">Get direct WhatsApp messages via CallMeBot:</p>
+          
+          <div class="wa-input-group">
+            <input type="text" id="waPhone" placeholder="Phone (e.g. +919876543210)" class="styled-input">
+            <input type="text" id="waApiKey" placeholder="CallMeBot API Key" class="styled-input">
+          </div>
+          <button class="btn btn-secondary" id="testWaBtn" style="margin-top: 8px; width: 100%;">
+            💬 Test WhatsApp Alert
+          </button>
+          <div id="waTestStatus" class="test-status"></div>
+        </div>
+
+        <!-- Cloud Worker Status Card -->
+        <div class="card cloud-card">
+          <h3>☁️ 24/7 Sleep-Proof Cloud Worker</h3>
+          <p class="info-note">Your standalone cloud script <code style="color: var(--accent-gold);">cloud-worker.js</code> is ready to run 24/7 in the cloud so your laptop can be turned off completely!</p>
+          <button class="btn btn-secondary" id="cloudGuideBtn" style="width: 100%;">
+            📖 View Free Cloud Deployment Guide
+          </button>
+        </div>
+
+        <!-- Alarm & Auto-Launch Controls -->
+        <div class="card control-card">
+          <h3>🔔 Desktop Sound & Auto-Launch</h3>
+          
+          <div class="control-toggle-row">
+            <div>
+              <strong>Loud Sound Alarm</strong>
+              <p>Plays sound when tickets open</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="alarmToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="control-toggle-row">
+            <div>
+              <strong>Auto-Open Browser Tab</strong>
+              <p>Launches BookMyShow seat layout</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="autoLaunchToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="button-group">
+            <button class="btn btn-secondary" id="testAudioBtn">🔊 Test Laptop Alarm</button>
+            <button class="btn btn-danger" id="simulateBtn">⚡ Simulate Ticket Release</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <p>Jananayagan Pro Ticket Monitor • PVR Grand Mall Velachery, Luxe Phoenix, AGS Velachery, PVR ECR • Mobile & WhatsApp Push Active</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
